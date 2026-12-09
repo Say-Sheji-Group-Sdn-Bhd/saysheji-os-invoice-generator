@@ -1,101 +1,103 @@
-# Build Your Invoice Generator
+# 发票生成器 · Invoice Generator
+**选客户、选项目、填项目明细，按一下就出一张 A4 PDF 发票，存进你自己的 Lark Base。**
+**Pick a client and a project, add line items, click once: an A4 PDF invoice, saved into your own Lark Base.**
 
-A small, real invoice generator you can stand up on your own [Lark](https://www.larksuite.com/) or [Feishu](https://www.feishu.cn/) Base. Pick a client and project, add line items, click generate: the app renders an A4 PDF, writes the invoice to your Base, uploads the PDF as an attachment, and (optionally) pings your phone and emails the client.
+> Saysheji OS · saysheji-os-invoice-generator
 
-It runs with **zero setup in demo mode**, so you can see the whole thing work in about three minutes before creating any account. Then, when you are ready, it walks you through wiring it to your own Base with your own credentials.
+## 中文
 
-It ships with fictional sample data (Northlight Studio, Aurora Events Sdn Bhd, a made up bank account) so it runs the moment you clone it. Swap in your own studio, bank, and client details in `src/fixtures.js`, wire it to your own Base, and it is a real invoice generator you can put to work.
+### 它帮你做什么
+- 在自己电脑上开一个发票页面，几下就做好一张整齐的 A4 PDF 发票。
+- 发票自动写进你自己的 Lark（或飞书）Base，PDF 当附件挂上去，客户、项目、发票三张表连在一起。
+- 可选：发票做好时手机收到通知；也可以用 Gmail 直接把发票寄给客户。
+- 不用开任何账号就能先玩示范版，大约三分钟看到整个流程跑通，再决定要不要接上你的 Base。
+- 你的公司名、银行资料、客户资料改在 `src/fixtures.js`，就变成你自己的发票工具。
 
-## Two ways to set it up
+### 适合谁 / 不适合谁
+适合：已经用 Lark 或飞书、想要一个自己掌控的简单发票工具的小公司老板。
+不适合：需要完整会计系统、税务申报或多币种账务的人；不想碰任何电脑设置、完全不想在浏览器点几下的人。
 
-### Guided, with Claude Code
+### 装之前要有
+- Claude Code（走引导安装的话）。
+- Node.js 18 或更新版本，加上 `git`。
+- 第一次 `npm install` 会下载大约 170 MB 的 Chromium，用来生成 PDF。
+- 接正式版时：一个免费的 Lark 或飞书账号，还有大约 10 分钟你要自己在浏览器点的步骤。
+- 可选：一个开了两步验证的 Gmail，用来寄发票。
 
-If you use [Claude Code](https://www.anthropic.com/claude-code), it can walk you from clone to working setup, one verified step at a time:
+### 怎么装
+最简单：打开 Boss PA 训练网站 bosspa.saysheji.my 的「安装」页，复制那段 prompt 贴进 Claude Code。
 
-```
-git clone <this-repo-url> && cd build-your-invoice-generator
-```
+这个不是 `npx skills add` 装的。它是一个程序，下载到你电脑上，再在那个文件夹里打开 Claude Code：
 
-Then open Claude Code in that folder and say: **"build my invoice generator"**. It takes it from there (and never asks you to paste a secret into the chat).
-
-### Manual
-
-Prefer to click through it yourself? Follow these, in order:
-
-1. **Run the demo** (below) to see it work with no account.
-2. `docs/setup-lark-app.md`: create a Lark/Feishu app, get an App ID and Secret.
-3. `docs/setup-base-access.md`: create an empty Base and grant the app access.
-4. `node scripts/setup-lark-base.mjs --write-env`: build the three tables and seed data.
-5. `docs/setup-automation.md`: optional phone notification when an invoice is ready.
-6. `docs/setup-gmail.md`: optional email sending.
-
-Check your progress at any point with `node scripts/verify-setup.mjs` (it prints PASS/FAIL and never reveals a secret). Stuck? `docs/troubleshooting.md`.
-
-## Run the demo
-
-Requires **Node 18 or newer**.
-
-```
-npm install
-npm start
+```bash
+git clone https://github.com/Say-Sheji-Group-Sdn-Bhd/saysheji-os-invoice-generator.git && cd saysheji-os-invoice-generator
 ```
 
-Open **http://localhost:3010**. With no `LARK_*` or `GMAIL_*` values set, the app runs in **demo/stub mode**: client, project, and invoice data lives in an in memory store seeded with the fixture (Aurora Events Sdn Bhd, project PC0042, last invoice INV-2026-0041). The whole UI, PDF generation, and live progress log work with zero credentials. A banner tells you it is demo mode. Once you fill in real credentials, the same code paths hit the real API with no code changes.
+文件夹里自带一个引导 skill `invoice-generator-guide`，Claude Code 在这个文件夹里会自己读到它，不用另外安装。
 
-> **First install downloads Chromium** (about 170 MB), which Puppeteer uses to render the PDF. If you cannot download it, or already have a Chromium you want to point at, set `PUPPETEER_SKIP_DOWNLOAD=1` before `npm install`, but note that PDF generation needs a working Chromium to run.
+### 装好之后怎么开始
+在这个文件夹里打开 Claude Code，说：**"build my invoice generator"**。
 
-## Configuration
+它会先检查你的电脑，然后问你：先看示范版，还是直接接上你的 Base。示范版大约 2 分钟，完整接上 Lark 大约 20 到 40 分钟。中途停下也没关系，下次再说同一句，它会从你停的地方接着做。
 
-Copy `.env.example` to `.env` and fill values in as each step tells you to. The docs above explain where each one comes from.
+### 它不会做的事
+- 永远不会叫你把 App Secret 或 Gmail 应用密码贴进对话，这些只由你自己贴进 `.env`。
+- 不会把 `.env` 读进对话，也不会把它提交上 git。
+- 每一步都用检查脚本验证，不靠你一句「好了」。
+- 寄信有白名单：不在名单里的收件人，整封信都不寄；名单空着就什么都不寄。
+- 资料存在你自己的 Lark 账号里，不经过 Saysheji。
 
-* `LARK_APP_ID`, `LARK_APP_SECRET`: your app's credentials. The secret is a password; keep it only in `.env`.
-* `LARK_BASE_TOKEN`, `LARK_TABLE_CLIENTS`, `LARK_TABLE_PROJECTS`, `LARK_TABLE_INVOICES`: your Base and its tables. The table ids are written for you by the provisioning script.
-* `LARK_DOMAIN`: `https://open.larksuite.com` for Lark International (default), or `https://open.feishu.cn` for mainland Feishu.
-* `GMAIL_USER`, `GMAIL_APP_PASSWORD`: optional, for email sending.
-* `DEMO_EMAIL_ALLOWLIST`: a comma separated list of the only addresses email may be sent to. Any recipient (To or CC) not on the list makes the server refuse the whole send, so a demo can never email a real client by accident. **Empty means every send is refused** (the safe default).
-* `PORT`: defaults to 3010.
+技术细节看 `invoice-generator-guide/SKILL.md` · Technical detail: `invoice-generator-guide/SKILL.md`
 
-`.env` is git ignored. Secrets never get committed.
+### 更新
+这个程序不在 boss-pa-update 的范围里（boss-pa-update 只管 `npx skills` 装的 skill）。要更新，在程序文件夹里跑 `git pull`，或请 Claude Code 帮你拉最新版。
 
-## Scripts
+## English
 
-| Command | What it does |
-|---|---|
-| `npm start` | Run the server. |
-| `node scripts/setup-lark-base.mjs --write-env` | Build the three tables + seed rows in your Base, and save the table ids into `.env`. Safe to re run. |
-| `node scripts/verify-setup.mjs` | Read only doctor. Reports how far your setup has got, without printing any secret. |
-| `npm run reset` | Delete generated invoices + PDFs, keeping the permanent seed so numbering rewinds. Handy between demo runs. |
+### What it does for you
+- A simple invoice page on your own computer turns a few clicks into a clean A4 PDF invoice.
+- Each invoice is written into your own Lark (or Feishu) Base with the PDF attached, across three linked tables: clients, projects, invoices.
+- Optional: a phone notification when an invoice is ready, and Gmail sending straight to the client.
+- A demo runs with no account at all, so you can see the whole flow work in about three minutes before you connect anything.
+- Put your company name, bank details and clients in `src/fixtures.js` and it becomes your own invoice tool.
 
-## The schema it builds
+### Who it is for
+For: small business owners already on Lark or Feishu who want a simple invoice tool they control.
+Not for: anyone who needs full accounting, tax filing or multi currency books; anyone unwilling to do a few minutes of clicking in a browser.
 
-Three linked tables: **Clients**, **Projects**, **Invoices**. Projects link to a Client; Invoices link to both a Client and a Project. Invoices carry the PDF as an attachment and a Status (Generated / Sent). The provisioning script creates all of this for you; the exact field list is in `scripts/setup-lark-base.mjs`.
+### Before you install
+- Claude Code (for the guided setup).
+- Node.js 18 or newer, and `git`.
+- The first `npm install` downloads a Chromium build (about 170 MB) that renders the PDF.
+- For the live version: a free Lark or Feishu account, and about 10 minutes of browser clicks only you can do.
+- Optional: a Gmail account with 2 Step Verification, for emailing invoices.
 
-## Why the invoice is written twice
+### Install
+Simplest: open the Install page on the Boss PA training site bosspa.saysheji.my, copy the prompt and paste it into Claude Code.
 
-When you generate an invoice, the app **creates** the record (no attachment), then **updates** it to add the PDF. That second write flips the attachment field from empty to filled, which is the exact transition a Base automation watches to send a notification. A single "create with the attachment already attached" call would never produce that transition, so the two write flow is deliberate. `docs/setup-automation.md` explains how to hook a notification onto it.
+This one is not installed with `npx skills add`. It is a program you download, then open Claude Code inside its folder:
 
-## Project layout
-
-```
-invoice.js              server (plain Node http, no framework)
-src/
-  ui.js                 the form page (dark app design)
-  template.js           invoice HTML that becomes the PDF (print light A4)
-  pdf.js                Puppeteer HTML to PDF
-  lark.js               Lark Base + Drive API calls, gated by isLarkConfigured()
-  demoStore.js          in memory stand in for the Base (demo mode)
-  mailer.js             Gmail send (Nodemailer)
-  fixtures.js           the fictional studio / client / bank data: edit this to make it yours
-design/                 the locked visual reference
-docs/                   the click by click setup walkthroughs
-scripts/                setup-lark-base.mjs, verify-setup.mjs, reset-demo.mjs
-invoice-generator-guide/ the Claude Code skill that runs the guided setup
+```bash
+git clone https://github.com/Say-Sheji-Group-Sdn-Bhd/saysheji-os-invoice-generator.git && cd saysheji-os-invoice-generator
 ```
 
-## License
+The folder carries its own guide skill, `invoice-generator-guide`, which Claude Code picks up when it runs in that folder. Nothing else to install.
 
-[MIT](LICENSE). All five dependencies are permissive licensed.
+### Start using it
+Open Claude Code in that folder and say: **"build my invoice generator"**.
+
+It checks your machine, then asks: demo first, or straight to your own Base? The demo takes about 2 minutes; full Lark wiring about 20 to 40 minutes. Stop whenever you like: say the same sentence again later and it picks up where you left off.
+
+### What it never does
+- It never asks you to paste your App Secret or Gmail app password into the chat. You put those into `.env` yourself.
+- It never reads `.env` into the conversation and never commits it to git.
+- It checks every step with a verify script instead of taking "it worked" on trust.
+- Email has an allowlist: if any recipient is not on it, the whole send is refused, and an empty list refuses every send.
+- Your data lives in your own Lark account, not with Saysheji.
+
+### Updates
+This program is outside boss-pa-update, which only covers skills installed with `npx skills`. To update, run `git pull` in the program's folder, or ask Claude Code to pull the latest version for you.
 
 ---
-
-Built by Saysheji as an open template for learning how a small tool, a database backend, and an automation fit together. If you found this through the video, welcome.
+MIT License. Derived from an MIT-licensed original; see LICENSE. © 2026 Say Sheji Group Sdn Bhd for the changes.
+Saysheji · 说清楚，做到底。
