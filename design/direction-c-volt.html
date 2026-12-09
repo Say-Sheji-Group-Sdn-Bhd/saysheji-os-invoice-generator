@@ -1,0 +1,1041 @@
+<title>Direction C: Volt</title>
+<style>
+  /* ============================================================
+     DIRECTION C — VOLT
+     Modern tool-maker: dark app + sharp print
+     ============================================================ */
+
+  :root {
+    /* ---- Review-canvas neutrals (the page you are reading this on, not part of either mockup) ---- */
+    --canvas-bg: #eef0f2;          /* neutral backdrop so dark app + white PDF both read cleanly */
+    --canvas-ink: #14161a;         /* body copy on the review canvas */
+    --canvas-ink-soft: #5a6070;    /* secondary copy on the review canvas */
+    --canvas-card: #ffffff;        /* rationale card surface */
+    --canvas-border: #dcdfe4;      /* hairlines on the review canvas */
+
+    /* ---- FORM SCREEN: true dark app surfaces ---- */
+    --void: #0a0b0d;               /* base app background, true near-black, not gray mud */
+    --surface-1: #15171c;          /* elevated zone-card surface */
+    --surface-2: #1d2026;          /* nested surface: inputs, selects, log rows */
+    --surface-border: #2b2f37;     /* hairline borders on dark surfaces */
+    --ink-0: #f4f5f7;              /* primary text on dark */
+    --ink-1: #a6acb8;              /* secondary text on dark (labels, meta) */
+    --ink-2: #676e7a;              /* tertiary text on dark (placeholders, timestamps) */
+
+    /* ---- The one electric accent (used identically on dark and, darkened, on paper) ---- */
+    --volt: #d7ff3f;               /* electric volt — the single accent signal, dark-UI version */
+    --volt-glow: rgba(215,255,63,0.16); /* soft focus/active glow, dark UI only */
+    --volt-ink: #6e7a1e;           /* volt darkened for AA-safe use as accent ink on white paper */
+
+    /* ---- PDF PREVIEW: print-light surfaces ---- */
+    --paper: #ffffff;              /* PDF page background — flips light, per brief */
+    --paper-ink-0: #14161a;        /* primary print ink (near-black, not pure #000 for nicer print) */
+    --paper-ink-1: #52565f;        /* secondary print ink: addresses, meta labels */
+    --paper-ink-2: #8a8f98;        /* tertiary print ink: footnotes, fine print */
+    --paper-border: #e2e4e8;       /* table borders / hairlines on paper */
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--canvas-bg);
+    color: var(--canvas-ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  body {
+    padding: 48px 24px 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 56px;
+  }
+
+  /* ---------------------------------------------------------
+     Geometric display stack (system-only, zero network calls)
+     --------------------------------------------------------- */
+  .font-display {
+    font-family: "Avenir Next", "Century Gothic", -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+  /* ===========================================================
+     PAGE HEADING
+     =========================================================== */
+  .page-head {
+    width: 100%;
+    max-width: 960px;
+    text-align: left;
+  }
+  .page-head h1 {
+    font-family: "Avenir Next", "Century Gothic", -apple-system, "Segoe UI", Arial, sans-serif;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin: 0 0 6px;
+    color: var(--canvas-ink);
+  }
+  .page-head p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--canvas-ink-soft);
+    max-width: 640px;
+    line-height: 1.5;
+  }
+
+  .section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--canvas-ink-soft);
+    margin-bottom: 14px;
+  }
+  .section-tag::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--volt-ink);
+    display: inline-block;
+  }
+
+  /* ===========================================================
+     FORM SCREEN — DARK APP
+     =========================================================== */
+  .app-frame {
+    width: 100%;
+    max-width: 880px;
+    background: var(--void);
+    border: 1px solid var(--surface-border);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px -24px rgba(0,0,0,0.45);
+    overflow: hidden;
+  }
+
+  .chrome-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: #0d0f13;
+    border-bottom: 1px solid var(--surface-border);
+  }
+  .chrome-dots { display: flex; gap: 6px; }
+  .chrome-dots span {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #33373f;
+  }
+  .chrome-url {
+    font-size: 12px;
+    color: var(--ink-2);
+    letter-spacing: 0.01em;
+  }
+  .chrome-status {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--volt);
+  }
+  .chrome-status::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--volt);
+    box-shadow: 0 0 8px 1px var(--volt-glow);
+  }
+
+  .app-body { padding: 32px 36px 40px; }
+
+  /* --- Header / wordmark --- */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 24px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--surface-border);
+  }
+  .wordmark { display: flex; align-items: center; gap: 14px; }
+  .monogram {
+    width: 44px; height: 44px;
+    border: 1.5px solid var(--volt);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Avenir Next", "Century Gothic", sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--volt);
+    flex-shrink: 0;
+    position: relative;
+  }
+  .monogram::after {
+    content: "";
+    position: absolute;
+    bottom: 6px; right: 6px;
+    width: 5px; height: 5px;
+    background: var(--volt);
+    border-radius: 1px;
+  }
+  .wordmark-text .name {
+    font-family: "Avenir Next", "Century Gothic", sans-serif;
+    font-weight: 800;
+    font-size: 19px;
+    letter-spacing: -0.01em;
+    color: var(--ink-0);
+    line-height: 1.1;
+  }
+  .wordmark-text .tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-top: 3px;
+  }
+
+  .env-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-1);
+    border: 1px solid var(--surface-border);
+    background: var(--surface-1);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+
+  /* --- Zone cards --- */
+  .zone {
+    background: var(--surface-1);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    padding: 20px 22px 22px;
+    margin-bottom: 18px;
+    position: relative;
+    border-top: 2px solid var(--volt);
+  }
+  .zone-eyebrow {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--volt);
+    margin-bottom: 14px;
+  }
+  .zone-eyebrow .num { color: var(--ink-2); font-weight: 700; }
+
+  .field-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-1);
+    margin-bottom: 7px;
+    letter-spacing: 0.02em;
+  }
+  .field-row { display: grid; gap: 14px; margin-bottom: 14px; }
+  .field-row:last-child { margin-bottom: 0; }
+  .field-row.two { grid-template-columns: 1fr 1fr; }
+
+  .field-control {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--surface-border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 14.5px;
+    color: var(--ink-0);
+    font-family: inherit;
+  }
+  .field-control.select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: default;
+  }
+  .field-control.select .chev {
+    color: var(--ink-2);
+    font-size: 11px;
+  }
+  .field-control.focused {
+    border-color: var(--volt);
+    box-shadow: 0 0 0 3px var(--volt-glow);
+  }
+  .field-control.textarea {
+    min-height: 52px;
+    line-height: 1.4;
+    color: var(--ink-1);
+  }
+  .field-hint {
+    font-size: 11.5px;
+    color: var(--ink-2);
+    margin-top: 8px;
+  }
+  .field-hint a { color: var(--ink-1); text-decoration: underline; }
+
+  .amount-control {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--surface-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+  .amount-control .cur {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-2);
+    letter-spacing: 0.04em;
+  }
+  .amount-control .val {
+    font-family: "Avenir Next", -apple-system, sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink-0);
+    letter-spacing: -0.01em;
+  }
+
+  /* --- Generate button --- */
+  .btn-primary {
+    width: 100%;
+    background: var(--volt);
+    color: #0a0b0d;
+    border: none;
+    border-radius: 9px;
+    padding: 15px 20px;
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    font-family: inherit;
+    cursor: default;
+    margin-bottom: 18px;
+  }
+  .btn-secondary {
+    width: 100%;
+    background: transparent;
+    color: var(--volt);
+    border: 1.5px solid var(--volt);
+    border-radius: 9px;
+    padding: 13px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    font-family: inherit;
+    cursor: default;
+  }
+
+  /* --- Status / automation log (first-class element) --- */
+  .status-zone { border-top: 2px solid var(--volt); }
+  .status-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .status-complete-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--void);
+    background: var(--volt);
+    padding: 5px 10px 5px 8px;
+    border-radius: 999px;
+  }
+  .status-complete-pill::before {
+    content: "\2713";
+    font-weight: 900;
+    font-size: 11px;
+  }
+
+  .progress-track {
+    height: 4px;
+    background: var(--surface-2);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--volt);
+    box-shadow: 0 0 10px 0 var(--volt-glow);
+  }
+
+  .log-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .log-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--surface-border);
+  }
+  .log-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .log-check {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--volt);
+    color: var(--void);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    margin-top: 1px;
+  }
+  .log-check::before { content: "\2713"; }
+  .log-body { flex: 1; }
+  .log-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink-0);
+  }
+  .log-sub {
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-top: 2px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .log-time {
+    font-size: 11px;
+    color: var(--ink-2);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  /* --- Email section --- */
+  .email-zone { margin-bottom: 0; }
+
+  /* ===========================================================
+     PDF PREVIEW — PRINT LIGHT (A4)
+     =========================================================== */
+  .pdf-page {
+    width: 794px;
+    height: 1123px;
+    background: var(--paper);
+    color: var(--paper-ink-0);
+    box-shadow: 0 30px 70px -20px rgba(20,22,26,0.35), 0 0 0 1px rgba(20,22,26,0.06);
+    padding: 64px 56px;
+    display: flex;
+    flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  }
+
+  .pdf-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+  .pdf-studio-name {
+    font-family: "Avenir Next", "Century Gothic", sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    color: var(--paper-ink-0);
+  }
+  .pdf-studio-tag {
+    font-size: 12px;
+    color: var(--paper-ink-1);
+    margin-top: 4px;
+  }
+  .pdf-invoice-eyebrow {
+    text-align: right;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--volt-ink);
+    margin-bottom: 4px;
+  }
+  .pdf-invoice-number {
+    text-align: right;
+    font-family: "Avenir Next", sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--paper-ink-0);
+  }
+
+  .pdf-rule {
+    height: 3px;
+    background: var(--volt-ink);
+    border-radius: 2px;
+    margin: 4px 0 22px;
+  }
+
+  .pdf-amount-due-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 28px;
+  }
+  .pdf-amount-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--paper-ink-1);
+    margin-bottom: 6px;
+  }
+  .pdf-amount-value {
+    font-family: "Avenir Next", sans-serif;
+    font-weight: 800;
+    font-size: 40px;
+    letter-spacing: -0.01em;
+    color: var(--paper-ink-0);
+    line-height: 1;
+  }
+  .pdf-due-date-block { text-align: right; }
+  .pdf-due-date-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--paper-ink-1);
+    margin-bottom: 6px;
+  }
+  .pdf-due-date-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--paper-ink-0);
+  }
+
+  .pdf-two-col {
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+    margin-bottom: 26px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--paper-border);
+  }
+  .pdf-billto { flex: 1; }
+  .pdf-meta { flex: 1; }
+  .pdf-block-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--volt-ink);
+    margin-bottom: 10px;
+  }
+  .pdf-billto-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--paper-ink-0);
+    margin-bottom: 4px;
+  }
+  .pdf-billto-line {
+    font-size: 13px;
+    color: var(--paper-ink-1);
+    line-height: 1.55;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 5px 0;
+  }
+  .meta-row .k { color: var(--paper-ink-1); }
+  .meta-row .v { color: var(--paper-ink-0); font-weight: 700; }
+
+  table.pdf-items {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+  }
+  table.pdf-items thead th {
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--paper-ink-1);
+    padding: 0 0 10px;
+    border-bottom: 1.5px solid var(--paper-ink-0);
+  }
+  table.pdf-items thead th.num { text-align: right; }
+  table.pdf-items tbody td {
+    font-size: 13.5px;
+    color: var(--paper-ink-0);
+    padding: 13px 0;
+    border-bottom: 1px solid var(--paper-border);
+    vertical-align: top;
+  }
+  table.pdf-items tbody td.num {
+    text-align: right;
+    font-weight: 700;
+  }
+  table.pdf-items tbody td .desc-sub {
+    display: block;
+    font-size: 11.5px;
+    color: var(--paper-ink-2);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .pdf-totals {
+    align-self: flex-end;
+    width: 260px;
+    margin: 14px 0 30px;
+  }
+  .totals-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13.5px;
+    padding: 6px 0;
+    color: var(--paper-ink-1);
+  }
+  .totals-row.grand {
+    border-top: 2px solid var(--paper-ink-0);
+    margin-top: 6px;
+    padding-top: 12px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--paper-ink-0);
+  }
+  .totals-row .v { font-weight: 700; color: var(--paper-ink-0); }
+  .totals-row.grand .v { color: var(--paper-ink-0); font-weight: 800; }
+
+  .pdf-bank {
+    background: #fafbf9;
+    border: 1px solid var(--paper-border);
+    border-left: 3px solid var(--volt-ink);
+    border-radius: 4px;
+    padding: 16px 18px;
+    margin-bottom: auto;
+  }
+  .bank-grid {
+    display: flex;
+    gap: 36px;
+    margin-top: 8px;
+  }
+  .bank-item .k {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--paper-ink-2);
+    margin-bottom: 3px;
+  }
+  .bank-item .v {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--paper-ink-0);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .bank-note {
+    font-size: 11px;
+    color: var(--paper-ink-2);
+    margin-top: 10px;
+  }
+
+  .pdf-footer {
+    border-top: 1px solid var(--paper-border);
+    padding-top: 16px;
+    margin-top: 20px;
+    text-align: center;
+  }
+  .pdf-footer .fn {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--paper-ink-1);
+  }
+  .pdf-footer .fa {
+    font-size: 11px;
+    color: var(--paper-ink-2);
+    margin-top: 3px;
+  }
+
+  /* ===========================================================
+     RATIONALE CARD
+     =========================================================== */
+  .rationale {
+    width: 100%;
+    max-width: 880px;
+    background: var(--canvas-card);
+    border: 1px solid var(--canvas-border);
+    border-radius: 14px;
+    padding: 28px 32px 32px;
+  }
+  .rationale h2 {
+    font-family: "Avenir Next", "Century Gothic", sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 18px;
+    color: var(--canvas-ink);
+  }
+  .rationale-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 20px;
+  }
+  .rationale-block h3 {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--volt-ink);
+    margin: 0 0 10px;
+  }
+  .rationale-block p {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--canvas-ink);
+    margin: 0 0 6px;
+  }
+  .rationale-block p.soft { color: var(--canvas-ink-soft); font-size: 12.5px; }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .swatch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--canvas-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .swatch .chip {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    border: 1px solid rgba(0,0,0,0.08);
+    flex-shrink: 0;
+  }
+  .swatch .lbl { font-size: 11.5px; line-height: 1.35; }
+  .swatch .lbl .role { display: block; font-weight: 700; color: var(--canvas-ink); }
+  .swatch .lbl .hex { display: block; color: var(--canvas-ink-soft); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  .keywords {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .keyword {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--volt-ink);
+    border: 1.5px solid var(--volt-ink);
+    border-radius: 999px;
+    padding: 6px 14px;
+  }
+  .fit-sentence {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--canvas-ink);
+    border-top: 1px solid var(--canvas-border);
+    padding-top: 16px;
+    margin: 0;
+  }
+</style>
+
+<div class="page-head">
+  <h1 class="font-display">Direction C: Volt</h1>
+  <p>Modern tool-maker: a true dark-surface app for the form screen, flipping to a stark print-light A4 page for the invoice, held together by one electric accent and one geometric display face. Built to read confidently on a screen recording at 1080p.</p>
+</div>
+
+<!-- ===========================================================
+     FORM SCREEN
+     =========================================================== -->
+<div style="width:100%; max-width:880px;">
+  <div class="section-tag">Form screen: screen recording view</div>
+
+  <div class="app-frame">
+    <div class="chrome-bar">
+      <div class="chrome-dots"><span></span><span></span><span></span></div>
+      <div class="chrome-url">northlightstudio.app / invoices / new</div>
+      <div class="chrome-status">Lark connected</div>
+    </div>
+
+    <div class="app-body">
+      <!-- Header / wordmark -->
+      <div class="app-header">
+        <div class="wordmark">
+          <div class="monogram font-display">N</div>
+          <div class="wordmark-text">
+            <div class="name">Northlight</div>
+            <div class="tag">Invoice Studio</div>
+          </div>
+        </div>
+        <div class="env-pill">Production</div>
+      </div>
+
+      <!-- 01 Client -->
+      <div class="zone">
+        <div class="zone-eyebrow"><span class="num">01</span><span>Client</span></div>
+        <div class="field-row">
+          <div>
+            <span class="field-label">Select client</span>
+            <div class="field-control select focused">
+              <span>Aurora Events Sdn Bhd</span>
+              <span class="chev">▾</span>
+            </div>
+            <div class="field-hint">Company details, address and tax IDs are on file · <a>+ New client</a> to enter them fresh</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02 Project -->
+      <div class="zone">
+        <div class="zone-eyebrow"><span class="num">02</span><span>Project</span></div>
+        <div class="field-row">
+          <div>
+            <span class="field-label">Select project</span>
+            <div class="field-control select">
+              <span>Corporate Brand Film 2026 · PC0042</span>
+              <span class="chev">▾</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 Invoice details -->
+      <div class="zone">
+        <div class="zone-eyebrow"><span class="num">03</span><span>Invoice details</span></div>
+        <div class="field-row two">
+          <div>
+            <span class="field-label">Invoice date</span>
+            <div class="field-control select"><span>15 Jul 2026</span><span class="chev">▾</span></div>
+          </div>
+          <div>
+            <span class="field-label">Amount (MYR)</span>
+            <div class="amount-control tnum">
+              <span class="cur">RM</span>
+              <span class="val">12,000.00</span>
+            </div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div>
+            <span class="field-label">Line item name</span>
+            <div class="field-control">Corporate Brand Film - Production Fee</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div>
+            <span class="field-label">Line item description</span>
+            <div class="field-control textarea">Principal photography, edit, color pass, and delivery for the corporate brand film.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 Generate -->
+      <button class="btn-primary font-display">Generate Invoice</button>
+
+      <!-- 05 Automation status (first-class element) -->
+      <div class="zone status-zone">
+        <div class="status-head">
+          <div class="zone-eyebrow" style="margin-bottom:0;"><span class="num">05</span><span>Automation status</span></div>
+          <span class="status-complete-pill">Complete</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="log-list">
+          <div class="log-row">
+            <span class="log-check"></span>
+            <div class="log-body">
+              <div class="log-title">PDF generated</div>
+              <div class="log-sub">INV-2026-0042.pdf · 2 line items · RM 13,800.00</div>
+            </div>
+            <div class="log-time">12:04:02</div>
+          </div>
+          <div class="log-row">
+            <span class="log-check"></span>
+            <div class="log-body">
+              <div class="log-title">Uploaded to Lark database</div>
+              <div class="log-sub">Synced to Invoices table · attachment stored</div>
+            </div>
+            <div class="log-time">12:04:05</div>
+          </div>
+          <div class="log-row">
+            <span class="log-check"></span>
+            <div class="log-body">
+              <div class="log-title">Record updated</div>
+              <div class="log-sub">Client + Project links written back</div>
+            </div>
+            <div class="log-time">12:04:06</div>
+          </div>
+          <div class="log-row">
+            <span class="log-check"></span>
+            <div class="log-body">
+              <div class="log-title">Mobile notification sent</div>
+              <div class="log-sub">Push delivered to your phone</div>
+            </div>
+            <div class="log-time">12:04:07</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 06 Email delivery -->
+      <div class="zone email-zone">
+        <div class="zone-eyebrow"><span class="num">06</span><span>Email delivery</span></div>
+        <div class="field-row two">
+          <div>
+            <span class="field-label">To</span>
+            <div class="field-control">farah@auroraevents.my</div>
+          </div>
+          <div>
+            <span class="field-label">CC (optional)</span>
+            <div class="field-control" style="color:var(--ink-2);">accounts@auroraevents.my</div>
+          </div>
+        </div>
+        <button class="btn-secondary font-display">Send Invoice Email</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===========================================================
+     PDF PREVIEW
+     =========================================================== -->
+<div style="width:100%; max-width:880px; display:flex; flex-direction:column; align-items:center;">
+  <div class="section-tag" style="align-self:flex-start;">PDF preview: A4 (210 × 297mm)</div>
+
+  <div class="pdf-page">
+    <div class="pdf-header-row">
+      <div>
+        <div class="pdf-studio-name font-display">Northlight Studio</div>
+        <div class="pdf-studio-tag">Film &amp; Video Production · Malaysia</div>
+      </div>
+      <div>
+        <div class="pdf-invoice-eyebrow">Invoice</div>
+        <div class="pdf-invoice-number tnum">INV-2026-0042</div>
+      </div>
+    </div>
+    <div class="pdf-rule"></div>
+
+    <div class="pdf-amount-due-row">
+      <div>
+        <div class="pdf-amount-label">Amount due</div>
+        <div class="pdf-amount-value tnum">RM 13,800.00</div>
+      </div>
+      <div class="pdf-due-date-block">
+        <div class="pdf-due-date-label">Payment due</div>
+        <div class="pdf-due-date-value">29 Jul 2026</div>
+      </div>
+    </div>
+
+    <div class="pdf-two-col">
+      <div class="pdf-billto">
+        <div class="pdf-block-label">Bill to</div>
+        <div class="pdf-billto-name">Aurora Events Sdn Bhd</div>
+        <div class="pdf-billto-line">Attn: Farah binti Rahman</div>
+        <div class="pdf-billto-line">Kuala Lumpur, Malaysia</div>
+      </div>
+      <div class="pdf-meta">
+        <div class="pdf-block-label">Invoice details</div>
+        <div class="meta-row"><span class="k">Invoice number</span><span class="v tnum">INV-2026-0042</span></div>
+        <div class="meta-row"><span class="k">Invoice date</span><span class="v">15 Jul 2026</span></div>
+        <div class="meta-row"><span class="k">Payment due</span><span class="v">29 Jul 2026</span></div>
+        <div class="meta-row"><span class="k">Amount due</span><span class="v tnum">RM 13,800.00</span></div>
+      </div>
+    </div>
+
+    <table class="pdf-items">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th class="num" style="width:70px;">Qty</th>
+          <th class="num" style="width:120px;">Rate</th>
+          <th class="num" style="width:130px;">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Corporate Brand Film - Production Fee<span class="desc-sub">Principal photography, edit, color pass, delivery</span></td>
+          <td class="num tnum">1</td>
+          <td class="num tnum">RM 12,000.00</td>
+          <td class="num tnum">RM 12,000.00</td>
+        </tr>
+        <tr>
+          <td>Color Grading Add-on<span class="desc-sub">Extended grade pass, corporate brand film</span></td>
+          <td class="num tnum">1</td>
+          <td class="num tnum">RM 1,800.00</td>
+          <td class="num tnum">RM 1,800.00</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pdf-totals">
+      <div class="totals-row"><span>Subtotal</span><span class="v tnum">RM 13,800.00</span></div>
+      <div class="totals-row grand"><span>Total due</span><span class="v tnum">RM 13,800.00</span></div>
+    </div>
+
+    <div class="pdf-bank">
+      <div class="pdf-block-label" style="margin-bottom:0;">Payment details</div>
+      <div class="bank-grid">
+        <div class="bank-item"><span class="k">Bank</span><span class="v">Maybank</span></div>
+        <div class="bank-item"><span class="k">Account name</span><span class="v">Northlight Studio</span></div>
+        <div class="bank-item"><span class="k">Account number</span><span class="v">5142 4453 9911</span></div>
+      </div>
+      <div class="bank-note">Please include the invoice number as payment reference.</div>
+    </div>
+
+    <div class="pdf-footer">
+      <div class="fn">Northlight Studio (001234567-X)</div>
+      <div class="fa">No. 8, Jalan Studio Kreatif, Bandar Utama, 47800 Petaling Jaya, Selangor, Malaysia</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===========================================================
+     RATIONALE
+     =========================================================== -->
+<div class="rationale">
+  <h2>Design rationale</h2>
+  <div class="rationale-grid">
+    <div class="rationale-block">
+      <h3>Typefaces</h3>
+      <p>Display / wordmark / numerals: <strong>Avenir Next</strong>, falling back to <strong>Century Gothic</strong>, then system sans, a geometric face on both platforms it is actually installed on, degrading gracefully everywhere else.</p>
+      <p class="soft">Body copy, fields and tables: the native system stack (-apple-system / Segoe UI / Arial) with tabular figures (font-variant-numeric) on every amount, so numerals always align.</p>
+      <p class="soft">No font files are embedded. This keeps the file small and guarantees correct rendering with zero network access.</p>
+    </div>
+    <div class="rationale-block">
+      <h3>Mood</h3>
+      <div class="keywords">
+        <span class="keyword">Electric</span>
+        <span class="keyword">Exacting</span>
+        <span class="keyword">Camera-ready</span>
+      </div>
+      <p class="soft">One accent, used identically for focus rings, status ticks, table rules and print underlines, never decorative, always "this is the thing that's active."</p>
+    </div>
+  </div>
+
+  <div class="swatches">
+    <div class="swatch"><span class="chip" style="background:#0a0b0d;"></span><span class="lbl"><span class="role">Void (app bg)</span><span class="hex">#0A0B0D</span></span></div>
+    <div class="swatch"><span class="chip" style="background:#15171c;"></span><span class="lbl"><span class="role">Surface 1</span><span class="hex">#15171C</span></span></div>
+    <div class="swatch"><span class="chip" style="background:#1d2026;"></span><span class="lbl"><span class="role">Surface 2</span><span class="hex">#1D2026</span></span></div>
+    <div class="swatch"><span class="chip" style="background:#2b2f37;"></span><span class="lbl"><span class="role">Surface border</span><span class="hex">#2B2F37</span></span></div>
+    <div class="swatch"><span class="chip" style="background:#f4f5f7;"></span><span class="lbl"><span class="role">Ink 0 (dark UI)</span><span class="hex">#F4F5F7</span></span></div>
+    <div class="swatch"><span class="chip" style="background:#a6acb8;"></span><span class="lbl"><span class="role">Ink 1 (dark UI)</span><span class="hex">#A6ACB8</span></span></div>
+    <div class="swatch"><span class="chip" style="background:#d7ff3f;"></span><span class="lbl"><span class="role">Volt (accent)</span><span class="hex">#D7FF3F</span></span></div>
+    <div class="swatch"><span class="chip" style="background:#6e7a1e;"></span><span class="lbl"><span class="role">Volt-ink (print)</span><span class="hex">#6E7A1E</span></span></div>
+    <div class="swatch"><span class="chip" style="background:#ffffff; border:1px solid #ccc;"></span><span class="lbl"><span class="role">Paper</span><span class="hex">#FFFFFF</span></span></div>
+    <div class="swatch"><span class="chip" style="background:#14161a;"></span><span class="lbl"><span class="role">Paper ink 0</span><span class="hex">#14161A</span></span></div>
+    <div class="swatch"><span class="chip" style="background:#52565f;"></span><span class="lbl"><span class="role">Paper ink 1</span><span class="hex">#52565F</span></span></div>
+    <div class="swatch"><span class="chip" style="background:#e2e4e8;"></span><span class="lbl"><span class="role">Paper border</span><span class="hex">#E2E4E8</span></span></div>
+  </div>
+
+  <p class="fit-sentence">A one-person film studio sells precision under deadline pressure: the dark, instrumented form makes the tool feel like real production software (and makes the closed automation loop to Lark and phone the visible hero), while the invoice itself flips to a stark, high-contrast print-light page so the paperwork reads as tight as the cut.</p>
+</div>
